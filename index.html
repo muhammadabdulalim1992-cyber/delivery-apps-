@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro Delivery App</title>
+
+<style>
+body{
+font-family:Arial;
+background:#f2f2f2;
+padding:20px;
+}
+
+h2{
+text-align:center;
+color:green;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:5px 0;
+}
+
+button{
+padding:10px;
+margin-top:5px;
+border:none;
+color:white;
+background:green;
+width:100%;
+}
+
+.card{
+background:white;
+padding:10px;
+margin:10px 0;
+border-radius:10px;
+}
+.smallbtn{
+width:48%;
+display:inline-block;
+background:#555;
+}
+.del{
+background:red;
+}
+.edit{
+background:blue;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🚀 Pro Delivery App</h2>
+
+<input id="shopName" placeholder="দোকানের নাম">
+<input id="mobile" placeholder="মোবাইল">
+<input id="address" placeholder="ঠিকানা">
+
+<button onclick="addShop()">➕ Add Shop</button>
+
+<h3>📋 দোকান লিস্ট</h3>
+<div id="list"></div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAKC4VgL8KDQrFhJW_mVVujyZXRfbGxj4Y",
+  authDomain: "pran-delivery-manager-a317f.firebaseapp.com",
+  databaseURL: "https://pran-delivery-manager-a317f-default-rtdb.firebaseio.com",
+  projectId: "pran-delivery-manager-a317f",
+  storageBucket: "pran-delivery-manager-a317f.firebasestorage.app",
+  messagingSenderId: "455794596372",
+  appId: "1:455794596372:web:df5fac73334c1a7329a501"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// ADD
+function addShop(){
+let name = shopName.value;
+let mobile = document.getElementById("mobile").value;
+let address = document.getElementById("address").value;
+
+if(name==""||mobile==""){
+alert("সব তথ্য দিন");
+return;
+}
+
+db.ref("shops").push({
+name:name,
+mobile:mobile,
+address:address
+});
+
+shopName.value="";
+mobile.value="";
+address.value="";
+}
+
+// SHOW
+db.ref("shops").on("value",snap=>{
+let list=document.getElementById("list");
+list.innerHTML="";
+
+snap.forEach(data=>{
+let v=data.val();
+let k=data.key;
+
+list.innerHTML+=`
+<div class="card">
+<b>${v.name}</b><br>
+📞 ${v.mobile}<br>
+📍 ${v.address}<br>
+
+<button class="smallbtn edit" onclick="editShop('${k}','${v.name}','${v.mobile}','${v.address}')">Edit</button>
+<button class="smallbtn del" onclick="deleteShop('${k}')">Delete</button>
+</div>
+`;
+});
+});
+
+// DELETE
+function deleteShop(key){
+db.ref("shops/"+key).remove();
+}
+
+// EDIT
+function editShop(key,name,mobile,address){
+let newName=prompt("নতুন নাম",name);
+let newMobile=prompt("নতুন মোবাইল",mobile);
+let newAddress=prompt("নতুন ঠিকানা",address);
+
+if(newName){
+db.ref("shops/"+key).update({
+name:newName,
+mobile:newMobile,
+address:newAddress
+});
+}
+}
+</script>
+
+</body>
+</html>
